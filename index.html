@@ -83,11 +83,12 @@ class G2 extends Page{
 }
 class G3 extends Page{
  constructor(){super();const[n]=giorniAl(12,21);this.n=n;this.conf=[];
-  if(n===0){this.special=true;this.T('BUON',24,COL.num,200);this.T('COMPLEANNO!',24,COL.num,236);this.T('tanti auguri',24,COL.lab,296)}
+  if(n===0){this.special=true;this.T('BUON',24,COL.num,200);this.T('COMPLEANNO!',24,COL.num,236);const ta=this.T('ti amo',24,COL.lab,296,{x:141,w:150});ta.style.textAlign='left'}
   else{this.T(String(n),64,COL.num,190);this.T(n===1?'giorno al tuo':'giorni al tuo',24,COL.lab,272);this.T('compleanno',24,COL.lab,304)}}
  show(){if(this.special){this.conf=[];for(let i=0;i<70;i++)this.conf.push({x:rnd(466),y:-rnd(500),v:60+rnd(90),w:4+rnd(6),c:['#e878a0','#f6c453','#7fd6c8','#9a8bf0','#ff9a8a'][rnd(5)],ph:Math.random()*6})}}
  draw(t){
   const c=this.ctx;sprC(c,'gs_cake'+(Math.floor(t/400)%2),233,108);
+  if(this.special){const hk='spr_heart'+(Math.floor(t/500)%2),hi=IM[hk],hd=dim(hk);if(hi)c.drawImage(hi,295,294,Math.round(hd.w*1.2),Math.round(hd.h*1.2))}
   if(this.special){for(const p of this.conf){p.y+=p.v/60;if(p.y>480){p.y=-10;p.x=rnd(466)}c.fillStyle=p.c;c.fillRect(Math.round(p.x+Math.sin(t/400+p.ph)*8),Math.round(p.y),p.w,p.w)}}
   }
 }
@@ -101,7 +102,7 @@ const FRASI=[
  "Chi ama davvero lecca in faccia senza preavviso.",
  "Un morso al giorno toglie il medico di torno.",
  "Moja najpiękniejsza maleńka.",
- "Ti amo quanto te + 1",
+ "Kocham cię najbardziej na świecie.",
  "Se ridi durante il solletico è perché ti piace",
  "PRRRRBLALALALALA BEEEEHHH ~The goat",
  "Hey everybody! It's me, Mickey Mouse!",
@@ -136,9 +137,10 @@ const FRASI=[
  "Appa non è brutto. È esteticamente coraggioso.",
  "Mi manchi come ad Appa mancano le galline",
  "KYOTOOOO, OSAKAAAAAA",
- "You're my Pam Beesly <3"
+ "You're my Pam Beesly <3",
+ "Le piante tremano al nostro passare"
 ];
-/*ORD*/const ORD=[1, 6, 0, 23, 35, 41, 29, 25, 18, 36, 20, 24, 19, 7, 14, 17, 21, 30, 39, 34, 15, 32, 2, 9, 4, 33, 31, 38, 3, 27, 12, 16, 5, 37, 13, 26, 10, 28, 22, 8, 40, 11];/*END*/
+/*ORD*/const ORD=[1, 6, 0, 23, 19, 34, 24, 12, 18, 15, 25, 29, 35, 8, 16, 14, 17, 30, 7, 27, 5, 13, 3, 10, 21, 28, 37, 31, 4, 20, 39, 32, 41, 22, 38, 9, 26, 33, 36, 2, 11, 42, 40];/*END*/
 PM.FRASI=FRASI;
 const INKF='#5a3a24';
 const CKI={};let _ckl=false;
@@ -294,6 +296,7 @@ class RoomView{
   const sv=store.get('rm2',null);
   if(sv&&sv.it){this.room=sv.r|0;this.items=sv.it.filter(a=>this.IT[a[0]]).map(a=>({i:a[0],x:a[1],y:a[2],f:a[3]|0}))}
   else{this.room=this.D.room0;this.items=this.D.start.map(a=>({i:a[0],x:a[1],y:a[2],f:a[3]|0}))}
+  this.items.forEach(o=>{const it=this.IT[o.i];if(it[4]===0)this.setFlip(o,o.x<256)});
   this.cat=0;this.tx=0;this.sel=-1;this.dn=null;this.hearts=[];this.cells=[];this.lastNow=0;
   this.pn={x:256,y:330};this.host=null;this.pickSpot()
  }
@@ -318,6 +321,7 @@ class RoomView{
   let best=this.floorPt(0.7);
   for(let t=0;t<60;t++){const q=this.floorPt(0.75);let ok=true;
    for(const o of this.items){const it=this.IT[o.i];if(it[4]===0)continue;const[a,b]=this.fprint(it);if(Math.abs(q[0]-o.x)/(a+16)+Math.abs((q[1]-5)-(o.y-b))/(b+8)<1){ok=false;break}}
+   if(ok){const pb=this.pBoxAt(q[0],q[1]);if(pb)for(const o of this.items)if(this.hitsBox(o,pb,o.x,o.y)){ok=false;break}}
    if(ok){best=q;break}}
   this.fp=best;this.t0=performance.now()}
  spot(){const h=this.host;
@@ -334,8 +338,12 @@ class RoomView{
   c.drawImage(im,Math.round(x-w/2),Math.round(y-h-4),Math.round(w),Math.round(h));
   const z=Math.floor((now-this.t0)/700)%4;for(let i=0;i<z&&i<3;i++){const zi=IM['spr_z'+i];if(zi)c.drawImage(zi,Math.round(x+w*0.2+i*6),Math.round(y-h-11-i*8),Math.round(A['spr_z'+i].w*0.4),Math.round(A['spr_z'+i].h*0.4))}}
  // ---- collisioni / limiti
+ pBoxAt(px,py){const d=A.spr_tsleep0;if(!d)return null;const P=43*RS*1.35/180,wr=d.w*P/RS*0.8,hr=(d.h*P+4)/RS*0.85;return[px-wr/2,py-hr,px+wr/2,py]}
+ hitsBox(o,b,x,y){const it=this.IT[o.i],w=it[2],h=it[3];return !(x+w/2<=b[0]||x-w/2>=b[2]||y<=b[1]||y-h>=b[3])}
+ hitsPini(o,x,y){const h=this.host;if(!h||(h.o&&h.o===o))return false;const p=this.spot(),b=this.pBoxAt(p[0],p[1]);return b?this.hitsBox(o,b,x,y):false}
  fprint(it){const a=Math.max(10,Math.min(52,it[2]*0.38));return[a,a*0.5]}
  floorOk(o,x,y){const it=this.IT[o.i],G=this.D.geo,[a,b]=this.fprint(it),cx=x,cy=y-b;
+  if(this.hitsPini(o,x,y))return false;
   if(Math.abs(cx-G[0])/(G[2]-a)+Math.abs(cy-G[1])/(G[3]-b)>1.0001)return false;
   for(const q of this.items){if(q===o)continue;const qi=this.IT[q.i];if(qi[4]===0)continue;const[a2,b2]=this.fprint(qi);
    if(Math.abs(cx-q.x)/(a+a2)+Math.abs(cy-(q.y-b2))/(b+b2)<1)return false}
@@ -344,7 +352,7 @@ class RoomView{
  wallInfo(it,x,y){const w=it[2],h=it[3],L=x<256;let xmin=(L?24:262)+w/2,xmax=(L?250:488)-w/2;if(xmin>xmax){xmin=xmax=L?137:375}
   const nx=clamp(x,xmin,xmax),base=L?199+(256-nx)*0.53:199+(nx-256)*0.53,top=L?41+(256-nx)*0.53:41+(nx-256)*0.53;
   const ymax=base-1,ymin=Math.min(ymax,top+h+5);return{L,x:nx,y:clamp(y,ymin,ymax)}}
- wallOk(o,x,y){const it=this.IT[o.i];for(const q of this.items){if(q===o)continue;const qi=this.IT[q.i];if(qi[4]!==0)continue;
+ wallOk(o,x,y){const it=this.IT[o.i];if(this.hitsPini(o,x,y))return false;for(const q of this.items){if(q===o)continue;const qi=this.IT[q.i];if(qi[4]!==0)continue;
    if((q.x<256)!==(x<256))continue;
    if(Math.abs(x-q.x)<(it[2]+qi[2])*0.5*0.85&&Math.abs((y-it[3]/2)-(q.y-qi[3]/2))<(it[3]+qi[3])*0.5*0.85)return false}
   return true}
