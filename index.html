@@ -787,13 +787,19 @@ class Runa2 extends Page{
 const OPT=[5,10,15,20,25,30,45,60];
 const ROW=54;
 function btn(c,label,x,y,w,h){c.fillStyle=COL.btn;c.fillRect(x,y,w,h);c.strokeStyle=COL.num;c.lineWidth=4;c.strokeRect(x+2,y+2,w-4,h-4);tx(c,label,24,COL.btnt,x+w/2,y+h/2-11)}
+// vibrazione: Android usa navigator.vibrate; su iPhone (Safari 17.4+) si prova il tocco aptico di un interruttore nascosto
+let hlab=null;
+function hapTick(){try{if(!hlab){const l=document.createElement('label');l.style.cssText='position:fixed;left:-60px;top:-60px;width:44px;height:44px;opacity:.02;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.body.appendChild(l);hlab=l}hlab.click()}catch(e){}}
+function haptic(){
+ try{if(navigator.vibrate){navigator.vibrate([300,150,300,150,600]);return}}catch(e){}
+ [0,180,360,540,720,900].forEach(d=>setTimeout(hapTick,d))}
 class Timer extends Page{
  constructor(){super();this.mins=store.get('tm_m',20);if(!OPT.includes(this.mins))this.mins=20;
   this.run=false;this.end=0;this.done=false;this.roll=false;this.pos=3;this.ph=0;this.ph0=performance.now();this.kind=0;this.next=0;this.drag=null;
   setInterval(()=>this.check(),400)}
  check(){if(this.run&&Date.now()>=this.end){this.run=false;this.done=true;this.dt=performance.now();this.lockp=true;
    try{if(PM.pager)PM.pager.jump(5,0)}catch(e){}
-   try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}
+   haptic();
    try{const AC=window.AudioContext||window.webkitAudioContext;const a=new AC();[0,.25,.5,.9].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,660,990][i];o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.15,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.22);o.start(a.currentTime+d);o.stop(a.currentTime+d+.25)})}catch(e){}}}
  inRoll(x,y){return this.roll&&hit(x,y,143,118,180,162)}
  down(x,y){if(this.inRoll(x,y)){this.drag={y0:y,p0:this.pos,moved:false};return true}return false}
@@ -1181,8 +1187,8 @@ PM.boot=async function(){
   await loadAll();
   const root=document.getElementById('app');
   const cols=[
-    [new PM.Gatto(),new PM.Gioco()],
     [new PM.G1(),new PM.G2(),new PM.G3()],
+    [new PM.Gatto(),new PM.Gioco()],
     [new PM.Frase()],
     [new PM.Pianta()],
     [new PM.Runa1(),new PM.Runa2()],
@@ -1191,7 +1197,7 @@ PM.boot=async function(){
     [new PM.Orologio()],
     [new PM.Wordle()]
   ];
-  const pg=new Pager(root,cols,1);PM.pager=pg;
+  const pg=new Pager(root,cols,0);PM.pager=pg;
   const loop=t=>{pg.frame(t);requestAnimationFrame(loop)};
   requestAnimationFrame(loop);
   document.getElementById('load').remove();PM.intro(location.hash==='#intro');
