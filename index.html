@@ -582,11 +582,9 @@ class Gioco extends Page{
  world(){this.ob=[];this.co=[];this.it=[];this.pops=[];this.combo=0;this.comboSlot=null;this.comboT=0}
  start(){this.world();this.st=1;this.y=0;this.vy=0;this.speed=SP0;this.dist=0;this.hearts=0;this.bonus=0;this.record=false;this.sumDone=false;this.scoreN=0;this.next=260;this.last=0;this.dx=DASHX0.slice()}
  down(x,y){
-  const now=performance.now();
   if(this.st===1){if(this.y<=1){this.vy=-V0;this.y=1.5}return true}
-  if(this.st===2&&now-this.dead<1200)return true;
   return false}
- up(x,y){if(this.st===2&&performance.now()-this.dead>700)this.start()}
+ hide(){if(this.st===1){this.st=0;this.world();this.last=0}}
  tap(x,y){if(this.st===0)this.start();else if(this.st===2&&performance.now()-this.dead>700)this.start()}
  spawnCoin(x,y){if(this.co.length<8)this.co.push({x,y})}
  spawn(){
