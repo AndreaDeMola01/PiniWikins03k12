@@ -66,6 +66,7 @@ window.PM={W,COL,store,ymd,dnum,today,giorniAl,rnd,clamp,easeOut,IM,loadAll,dim,
 'use strict';
 const {W,COL,store,ymd,dnum,today,giorniAl,rnd,clamp,spr,sprC,dim,hit,Page,IM}=PM;
 const START=[2023,11,12];
+const FSTART=dnum(2026,12,20);
 // ====================== GIORNI INSIEME (3 sottopagine) ======================
 const PAT=[1,0,1,0,0,0,0,0,0,0];
 function beat(c,t,cx,cy){const f=PAT[Math.floor(t/100)%10];sprC(c,'gs_beat'+f,cx,cy)}
@@ -137,6 +138,7 @@ const FRASI=[
  "KYOTOOOO, OSAKAAAAAA",
  "You're my Pam Beesly <3"
 ];
+/*ORD*/const ORD=[1, 6, 0, 23, 35, 41, 29, 25, 18, 36, 20, 24, 19, 7, 14, 17, 21, 30, 39, 34, 15, 32, 2, 9, 4, 33, 31, 38, 3, 27, 12, 16, 5, 37, 13, 26, 10, 28, 22, 8, 40, 11];/*END*/
 PM.FRASI=FRASI;
 const INKF='#5a3a24';
 const CKI={};let _ckl=false;
@@ -163,11 +165,12 @@ class Frase extends Page{
   const s=f.s||((t.length>38||lw>12)?16:24);this.txt.style.fontSize=s+'px';this.txt.style.lineHeight=(s+10)+'px';
   if(f.h)this.txt.innerHTML=f.h;else this.txt.textContent=t;
   this.H=Math.max(112,Math.min(210,this.txt.offsetHeight+64))}
+ show(){if(this.ph>0&&this.d!==today()){this.ph=0;this.txt.style.opacity=0;store.set('fr_st',0)}}
  go(p){this.ph=p;this.t0=performance.now();this.nb=0}
  tap(x,y){
   const now=performance.now(),ph=this.ph;
   if(ph===0){
-   if(this.d!==today()||this.i<0){let n=rnd(FRASI.length);if(n===this.l||n===this.i)n=(n+1)%FRASI.length;this.l=this.i>=0?this.i:this.l;this.i=n;this.d=today();store.set('fr_d',this.d);store.set('fr_i',this.i);store.set('fr_l',this.l)}
+   if(this.d!==today()||this.i<0){let n=ORD.length===FRASI.length?ORD[((today()-FSTART)%FRASI.length+FRASI.length)%FRASI.length]:rnd(FRASI.length);this.l=this.i>=0?this.i:this.l;this.i=n;this.d=today();store.set('fr_d',this.d);store.set('fr_i',this.i);store.set('fr_l',this.l)}
    this.setText();store.set('fr_st',1);this.go(1);this.crumbs=[];for(let i=0;i<16;i++)this.crumbs.push({x:rnd(40)-20,y:rnd(20)-10,vx:(rnd(200)-100)/50,vy:-(2+rnd(40)/10),c:rnd(3)})}
   else if(ph===2){this.setText();this.go(3)}}
  crumb(x,y,n){const now=performance.now();for(let i=0;i<n;i++)this.cr2.push({x,y,vx:(rnd(200)-100)/45,vy:-(1.5+rnd(30)/10),c:rnd(3),t:now})}
